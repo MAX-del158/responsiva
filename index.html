@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biblioteca_Digital</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra de navegación */
+    .navbar {
+      width: 100%;
+      background-color: #0e0955;
+      color: white;
+      padding: 15px 0;
+      text-align: center;
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 7%;
+      z-index: 1000;
+    }
+
+    .navbar img {
+      height: 300px;
+      width: 190px;
+      margin-top: 12%;
+      margin-left: -77%;
+    }
+
+    /* Contenedor principal */
+    .container {
+      margin-top: 9%;
+      margin-left: 26%;
+    }
+
+    /* Cuadrícula de botones */
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 50px;
+    }
+
+    /* Cada botón */
+    .grid-item {
+      background-color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      border-radius: 8px;
+      border: 2px solid #000000;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      text-decoration: none;
+      color: #0a1369;
+      font-size: 25px;
+      height: 70px;
+      width: 70%;
+      position: relative;
+    }
+
+    .grid-item::after {
+      content: attr(data-count);
+      font-size: 16px;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 40px;
+      background-color: #d9d9d9;
+      border-radius: 0 0 8px 8px;
+      display: flex;
+      align-items: center;
+      padding-left: 12px;
+      box-sizing: border-box;
+      color: #000000;
+    }
+
+    .grid-item:hover {
+      background-color: #0a1369;
+      color: #ffffff;
+    }
+
+    .grid-item img {
+      margin-right: 25px;
+      transition: filter 0.3s ease;
+    }
+
+    .grid-item:hover img {
+      filter: brightness(0) invert(1);
+    }
+
+    /* Panel lateral */
+    .lateral {
+      height: 669px;
+      width: 320px;
+      margin-top: -600px;
+      background-color: #818181;
+      z-index: 1;
+      overflow: auto;
+    }
+
+    /* Colores hover específicos */
+    #BLOQUE-RETIROS:hover { background-color: #408852; color: #ffffff; }
+    #BLOQUE-CATALOGO:hover { background-color: #b16809; color: #ffffff; }
+    #BLOQUE-ALUMNO:hover { background-color: #b10909; color: #ffffff; }
+    #BLOQUE-INVENTARIO:hover { background-color: #580eac; color: #ffffff; }
+    #BLOQUE-BACKUP:hover { background-color: #04a58a; color: #ffffff; }
+    #BLOQUE-DOCENTES:hover { background-color: #a5049d; color: #ffffff; }
+    #BLOQUE-FICHAS:hover { background-color: #9db921; color: #ffffff; }
+
+    /* 📱 Ajustes responsive para Android / móviles */
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .navbar {
+        height: auto;
+      }
+
+      .navbar img {
+        height: 100px;
+        width: auto;
+        margin: 0;
+      }
+
+      .container {
+        margin: 20% auto 0 auto;
+        width: 90%;
+      }
+
+      /* 🔹 Los rectángulos se apilan uno debajo del otro */
+      .grid-container {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        margin-top: 30px;
+      }
+
+      .grid-item {
+        width: 100%;
+        font-size: 20px;
+      }
+
+      .lateral {
+        display: none; /* Oculta la barra lateral en móviles */
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <img src="imagenes/escudo_11.png" alt="Escudo">
+  </div>
+
+  <div class="container">
+    <h1 style="font-size: 30px; color: #000; text-align: center; margin-top: -10px;">Biblioteca digital</h1>
+
+    <div class="grid-container">
+      <a class="grid-item" href="retiros.html" id="BLOQUE-RETIROS">
+        <span>Retiros</span>
+      </a>
+
+      <a class="grid-item" href="catalogo.html" id="BLOQUE-CATALOGO">
+        <span>Catálogo</span>
+      </a>
+
+      <a class="grid-item" href="libros_PDF.html" id="BLOQUE-ALUMNO">
+        <span>Libros PDF</span>
+      </a>
+
+      <a class="grid-item" href="inventario.html" id="BLOQUE-INVENTARIO">
+        <span>Control de inventario</span>
+      </a>
+
+      <a class="grid-item" href="docentes.html" id="BLOQUE-DOCENTES">
+        <span>Retiros independientes</span>
+      </a>
+
+      <a class="grid-item" href="backups.html" id="BLOQUE-BACKUP">
+        <span>Backups</span>
+      </a>
+
+      <a class="grid-item" href="fichas_retiro.html" id="BLOQUE-FICHAS">
+        <span>Control de fichas</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="lateral"></div>
+</body>
+</html>

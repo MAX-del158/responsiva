@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fichas guardadas</title>
+
+  <!-- Librería html2pdf -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      padding: 20px;
+      background: #fafafa;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 30px;
+    }
+
+    .filtro {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .filtro input,
+    .filtro button {
+      padding: 10px;
+      font-size: 15px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    .filtro button {
+      background-color: #007bff;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .filtro button:hover {
+      background-color: #0056b3;
+    }
+
+    #contenedorFichas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .ficha {
+      border: 2px solid #007bff;
+      padding: 15px;
+      border-radius: 10px;
+      background-color: #f8f9fa;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s;
+      position: relative;
+    }
+
+    .ficha:hover {
+      transform: scale(1.02);
+    }
+
+    .ficha h3 {
+      margin-top: 0;
+      color: #007bff;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #ccc;
+      margin: 10px 0;
+    }
+
+    .btn-eliminar {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 12px;
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .btn-eliminar:hover {
+      background-color: #b02a37;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+
+      #contenedorFichas,
+      #contenedorFichas * {
+        visibility: visible;
+      }
+
+      #contenedorFichas {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+
+      .ficha {
+        page-break-inside: avoid;
+      }
+
+      .btn-eliminar {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Fichas de préstamo guardadas</h1>
+
+  <div class="filtro">
+    <label>Filtrar por día:</label>
+    <input type="date" id="filtroFecha" />
+    <label>Filtrar por mes:</label>
+    <input type="month" id="filtroMes" />
+    <button onclick="filtrarFichas()">Filtrar fichas</button>
+    <button onclick="imprimirFichas()">Imprimir fichas filtradas</button>
+    <button onclick="guardarComoPDF()">Guardar como PDF</button>
+  </div>
+
+  <div id="contenedorFichas"></div>
+
+  <script>
+    const contenedor = document.getElementById("contenedorFichas");
+    let fichas = JSON.parse(localStorage.getItem("fichas_retiro")) || [];
+    let fichasFiltradas = fichas;
+
+    function mostrarFichas(fichasMostrar) {
+      contenedor.innerHTML = "";
+      if (fichasMostrar.length === 0) {
+        contenedor.innerHTML = "<p>No hay fichas guardadas.</p>";
+      } else {
+        fichasMostrar.forEach((ficha, i) => {
+          const div = document.createElement("div");
+          div.className = "ficha";
+          div.innerHTML = `
+            <h3>Ficha #${i + 1}</h3>
+            <p><strong>Fecha:</strong> ${ficha.fecha}</p>
+            <p><strong>Alumno:</strong> ${ficha.alumno["APELLIDO Y NOMBRES"]}</p>
+            <p><strong>DNI:</strong> ${ficha.alumno["N° DE DNI"]}</p>
+            <p><strong>Curso:</strong> ${ficha.alumno.CURSO} - Turno: ${ficha.alumno.TURNO}</p>
+            <p><strong>Domicilio:</strong> ${ficha.alumno.DOMICILIO}</p>
+            <hr>
+            <p><strong>Libro:</strong> ${ficha.libro.titulo}</p>
+            <p><strong>Autor:</strong> ${ficha.libro.autor}</p>
+            <p><strong>Editorial:</strong> ${ficha.libro.editorial}</p>
+            <p><strong>Materia:</strong> ${ficha.libro.materia}</p>
+            <p><strong>Inventario:</strong> ${ficha.libro.inventario}</p>
+            <button class="btn-eliminar" onclick="eliminarFicha(${i})">Eliminar ficha</button>
+          `;
+          contenedor.appendChild(div);
+        });
+      }
+    }
+
+    function filtrarFichas() {
+      const fechaSeleccionada = document.getElementById("filtroFecha").value;
+      const mesSeleccionado = document.getElementById("filtroMes").value;
+
+      fichasFiltradas = fichas.filter((f) => {
+        const fechaFicha = f.fecha;
+        const coincideDia = fechaSeleccionada
+          ? fechaFicha === fechaSeleccionada
+          : true;
+        const coincideMes = mesSeleccionado
+          ? fechaFicha.startsWith(mesSeleccionado)
+          : true;
+        return coincideDia && coincideMes;
+      });
+
+      mostrarFichas(fichasFiltradas);
+    }
+
+    function imprimirFichas() {
+      if (fichasFiltradas.length === 0) {
+        alert("No hay fichas para imprimir.");
+        return;
+      }
+      window.print();
+    }
+
+    function guardarComoPDF() {
+      if (fichasFiltradas.length === 0) {
+        alert("No hay fichas para guardar en PDF.");
+        return;
+      }
+
+      const element = document.getElementById("contenedorFichas");
+      const opciones = {
+        margin: 0.5,
+        filename: "fichas_filtradas.pdf",
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: "in", format: "letter", orientation: "portrait" },
+      };
+      html2pdf().set(opciones).from(element).save();
+    }
+
+    function eliminarFicha(index) {
+      if (confirm("¿Estás seguro de eliminar esta ficha?")) {
+        fichas.splice(index, 1);
+        localStorage.setItem("fichas_retiro", JSON.stringify(fichas));
+        filtrarFichas();
+      }
+    }
+
+    mostrarFichas(fichas);
+  </script>
+</body>
+</html>
